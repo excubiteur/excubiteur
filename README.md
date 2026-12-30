@@ -1,6 +1,6 @@
 # C++26 libraries built on reflection
 
-This is a family of small libraries that use C++26 reflection, annotations and modules to remove boilerplate: names are not registered twice, function names are not typed by hand, and many mistakes are caught by the compiler.
+This is a family of small libraries that use C++26 reflection, annotations and template metaprogramming (boost mp11) to remove boilerplate: names are not registered twice, function names are not typed by hand, and many mistakes are caught by the compiler. The libraries use modules.
 
 All the libraries are released into the public domain under [The Unlicense](https://unlicense.org/).
 
