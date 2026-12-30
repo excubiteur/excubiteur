@@ -1,8 +1,12 @@
-# C++26 libraries built on reflection
+# C++26 reflection libraries, and rules that can be proved in Lean 4
+
+Two lines of work: C++26 libraries that remove boilerplate, and experiments in writing models and business rules in Lean 4.
+
+## C++26 libraries built on reflection
 
 This is a family of small libraries that use C++26 reflection, annotations and template metaprogramming (boost mp11) to remove boilerplate: names are not registered twice, function names are not typed by hand, and many mistakes are caught by the compiler. The libraries use modules.
 
-All the libraries are released into the public domain under [The Unlicense](https://unlicense.org/).
+All the C++26 libraries are released into the public domain under [The Unlicense](https://unlicense.org/).
 
 ## Where to start
 
@@ -17,8 +21,9 @@ All the libraries are released into the public domain under [The Unlicense](http
 | Write AMPL-style optimisation models in C++ | [SafeArray26](https://github.com/excubiteur/SafeArray26) |
 | Reuse the metaprogramming building blocks | [MetaUtils26](https://github.com/excubiteur/MetaUtils26) |
 | See AMPL-style modelling in Lean 4 | [Lean4AMPL](https://github.com/excubiteur/Lean4AMPL) |
+| Write business rules that run and can be proved | [Lean4BRMS](https://github.com/excubiteur/Lean4BRMS) |
 
-## How they fit together
+## How the C++ libraries fit together
 
 An arrow means "is used by".
 
@@ -38,13 +43,14 @@ graph LR
     Gst --> DS
 ```
 
-Rectangles are libraries and rounded boxes are examples. Lean4AMPL stands alone.
+Rectangles are libraries and rounded boxes are examples. The Lean 4 repositories stand apart from this graph.
 
 A good reading order is MetaUtils26, then whichever branch interests you:
 
 - **Properties and text:** Bourgeoisie26 → StringConverter26 → PropertyInitDemo
 - **Vision and video:** ImageUtils26 → GstUtils26 → DeepStreamExamples
 - **Optimisation:** SafeArray26 → Lean4AMPL
+- **Rules and proofs:** Lean4AMPL → Lean4BRMS
 
 ## The libraries
 
@@ -165,13 +171,33 @@ It also shows range checks, all-or-nothing loading, errors with line and column,
 
 [This repository](https://github.com/excubiteur/DeepStreamExamples) holds NVIDIA's `gst-dsexample` plugin, rewritten on ImageUtils26 and GstUtils26. It adds two modules: `NvUtils26.Surface` (`NvBufSurface` wrappers and ROI preprocessing) and `NvUtils26.DeepStream` (metadata helpers). It needs the DeepStream SDK.
 
-## Exploratory: Lean4AMPL
+## Lean 4
+
+### Lean4AMPL: optimisation models
 
 [Lean4AMPL](https://github.com/excubiteur/Lean4AMPL) asks what AMPL looks like embedded in Lean 4. A `model ... where` block reads much like AMPL, data comes from `.dat` files, and HiGHS does the solving. It covers the same five book models as SafeArray26, so you can compare the two approaches.
 
 ```sh
 lake build
 lake exe transp3    # also multmip1 multmip3 steelpl2 sched
+```
+
+### Lean4BRMS: business rules
+
+[Lean4BRMS](https://github.com/excubiteur/Lean4BRMS) asks what happens when a binding rule is written once, as definitions that run and can be proved. The first rule set is [Appendix 7A of the Singapore Electricity Market Rules](https://www.home.emcsg.com/-/media/Market-Administration/Market-Rules/Yr2023-Yr2026/01Jan2026/Clean/Appendix-7A-Calculation-of-Reserve-Responsibility-Shares-1Jan26.pdf?rev=5800e391a03c4e1387b5d9444ffece2a&hash=DE35C847DAD678E652351408BDA2FFC2), which allocates the cost of reserve among generators.
+
+The rules are written in an AMPL-like language, with units and currency checked by the compiler:
+
+```
+set PrimaryContingencyUnits alias PCU := {g in GRF diff SCU : SZ[g] > CSZ};
+set TierSizes alias TIER ordered := setof {g in PCU} SZ[g];
+```
+
+A reference model proves that the shares sum to 1 and that the charges recover the reserve cost. The rules are tested against that model; proving the two equal is still to be done. This is a study, not an official text.
+
+```sh
+lake build
+lake exe CalculateShares Data/Example.csv
 ```
 
 ## Building the C++ libraries
