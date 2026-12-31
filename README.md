@@ -193,7 +193,7 @@ set PrimaryContingencyUnits alias PCU := {g in GRF diff SCU : SZ[g] > CSZ};
 set TierSizes alias TIER ordered := setof {g in PCU} SZ[g];
 ```
 
-A reference model proves that the shares sum to 1 and that the charges recover the reserve cost. The rules are tested against that model; proving the two equal is still to be done. This is a study, not an official text.
+The theorems are proved about the rules themselves: the shares sum to 1 and the charges recover the reserve cost, for any data meeting the rules’ stated requirements. A second study writes out a 2023 Western Australian exposure draft, with no claim about the actual market rules. This is a study, not an official text.
 
 ```sh
 lake build
